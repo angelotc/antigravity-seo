@@ -175,3 +175,47 @@ func TestInspectRobotsEndToEnd(t *testing.T) {
 		t.Errorf("Googlebot should fall back to * group with partial restrictions, got %+v", google)
 	}
 }
+
+func TestInspectRobotsCatalogBotsVendorAndCategory(t *testing.T) {
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "text/plain")
+		_, _ = w.Write([]byte("User-agent: ClaudeBot\nDisallow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nUser-agent: Google-CloudVertexBot\nDisallow: /private/\n"))
+	}))
+	defer ts.Close()
+
+	client := NewSafeClient(ClientOptions{Timeout: 5 * time.Second, AllowPrivateIPs: true})
+	report, err := client.InspectRobots(context.Background(), ts.URL+"/robots.txt")
+	if err != nil {
+		t.Fatalf("InspectRobots error: %v", err)
+	}
+
+	if len(report.AICrawlers) != 14 {
+		t.Fatalf("expected 14 catalog crawlers, got %d", len(report.AICrawlers))
+	}
+
+	byUA := make(map[string]AICrawlerStatus, len(report.AICrawlers))
+	for _, c := range report.AICrawlers {
+		byUA[c.UserAgent] = c
+	}
+
+	csb, ok := byUA["Claude-SearchBot"]
+	if !ok {
+		t.Fatal("Claude-SearchBot missing from report")
+	}
+	if csb.Vendor != "Anthropic" || csb.Category != "ai_search" || csb.Status != "Allowed" {
+		t.Errorf("unexpected Claude-SearchBot status: %+v", csb)
+	}
+
+	cb := byUA["ClaudeBot"]
+	if cb.Vendor != "Anthropic" || cb.Category != "ai_training" || cb.Status != "Disallowed" {
+		t.Errorf("unexpected ClaudeBot status: %+v", cb)
+	}
+
+	vbot, ok := byUA["Google-CloudVertexBot"]
+	if !ok {
+		t.Fatal("Google-CloudVertexBot missing from report")
+	}
+	if vbot.Vendor != "Google" || vbot.Category != "ai_user_fetcher" || vbot.Status != "Partial Restrictions" {
+		t.Errorf("unexpected Google-CloudVertexBot status: %+v", vbot)
+	}
+}

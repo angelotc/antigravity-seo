@@ -1,107 +1,76 @@
 ---
 name: seo
-description: Universal SEO, GEO (Generative Engine Optimization), and technical site auditing orchestrator. Use whenever the user asks for an SEO audit, site health check, schema validation, sitemap inspection, or AI search citability review.
+description: Universal SEO, GEO (Generative Engine Optimization), and technical site auditing router and quick triage orchestrator. Use whenever the user asks for an SEO audit, site health check, schema validation, sitemap inspection, or AI search citability review.
 ---
 
 # Antigravity SEO & GEO Orchestrator
 
-This skill orchestrates end-to-end SEO audits combining the high-speed Go `seo-engine` with Antigravity native primitives (`read_url_content`, `search_web`, `invoke_subagent`, and `<artifacts>`).
+Universal router and quick-triage workflow combining the Go `seo-engine` with Antigravity native tools (`read_url_content`, `search_web`, `invoke_subagent`) and canonical ecosystem references.
+
+## Ground Truth & Rule Sync
+Before citing rich-result eligibility, crawler behavior, CWV thresholds, or spam policies, check:
+- Reference docs: `skills/seo/references/` (`google-search-changelog.md`, `schema-status.md`, `crawlers-and-bots.md`, `qrg-and-spam-policies.md`)
+- Live engine catalog: `seo-engine rules --json`
 
 ---
 
-## 4-Phase Audit Workflow
+## Specialist Routing Table
 
-When asked to audit a website (e.g. `https://example.com`):
+Delegate immediately when the user's request maps to a focused workflow:
 
-### Phase 1: Transport & Crawler Health
-Run the high-speed Go engine to verify the foundational HTTP and bot access layer:
+| User Goal | Route To | Primary Engine Command(s) |
+|---|---|---|
+| Full-domain / multi-page site audit | `seo-audit` | `crawl`, `sitemap`, parallel `page` |
+| Deep audit of one specific URL | `seo-page` | `page`, `deslop`, `gsc inspect` |
+| Technical SEO, CWV, canonicals, SPA/JS DOM | `seo-technical` | `headers`, `audit`, `crawl`, `psi`, `crux` |
+| Structured data / JSON-LD / Rich Results | `seo-schema` | `schema`, `rules --section schema` |
+| AI Overviews, AI Mode, ChatGPT/Perplexity GEO | `seo-geo` | `robots`, `llms`, `content` |
+| Content quality, E-E-A-T, topical depth | `seo-content` | `content`, `deslop` |
+| AI slop, authenticity, Scaled Content Abuse | `seo-deslop` | `deslop`, `content` |
+| Search Console quick wins, CTR decay, indexation | `seo-gsc-ops` | `gsc query`, `gsc inspect` |
+| Local SEO, GBP, NAP, Map Pack / Google Maps | `seo-local` | `schema` |
+| E-commerce PDPs, variants, categories, feeds | `seo-ecommerce` | `schema`, `page`, `robots` |
+| Programmatic SEO & doorway quality gates | `seo-programmatic` | `page`, `deslop`, `crawl`, `sitemap generate` |
+| Images, alt text, CLS dimensions, formats | `seo-images` | `images` |
+| International / multi-region `hreflang` | `seo-hreflang` | `hreflang`, `crawl` |
+| Backlinks, Common Crawl, off-page authority | `seo-backlinks` | `backlinks` |
+| Keyword clustering & hub-and-spoke mapping | `seo-cluster` | `search_web` |
+| New article / landing-page content brief | `seo-content-brief` | `search_web`, `page` |
+| Why a competitor outranks your page | `seo-competitor-pages` | `page`, `search_web` |
+| Search experience & wireframe intent mapping | `seo-sxo` | `page`, `search_web` |
+| Business-model 90-day SEO roadmap | `seo-plan` | `search_web` |
+| Repeatable 5-stage growth loop | `seo-flow` | `page`, `gsc`, `drift` |
+| Ongoing regression / baseline monitoring | `seo-drift` | `drift baseline`, `drift compare` |
+| Refresh rules against official ecosystem changes | `seo-ecosystem-sync` | `rules`, `search_web` |
 
-1. **Header & Redirect Inspection**:
+---
+
+## Quick Triage Workflow (General / Unscoped Requests)
+
+When a user asks for a fast health check on a URL or domain without specifying a narrow track:
+
+1. **Transport & Crawler Pulse**:
    ```bash
    seo-engine headers <URL> --json
-   ```
-   * Flag any non-200 status, multi-hop redirect chains, or `X-Robots-Tag: noindex`.
-   * Check TTFB (warn if > 800ms).
-
-2. **Robots.txt & AI Crawler Policy**:
-   ```bash
    seo-engine robots <URL> --json
+   seo-engine llms <URL> --json
    ```
-   * Verify if Googlebot, Google-Extended, and AI Search bots (OAI-SearchBot, PerplexityBot, ClaudeBot) are permitted or blocked.
+   Flag non-200 status codes, redirect chains, `X-Robots-Tag: noindex`, TTFB `> 800ms`, blocked `Googlebot`, or accidentally blocked AI search indexers (`OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot`).
 
-3. **XML Sitemap Validation**:
+2. **On-Page Snapshot & Authenticity**:
    ```bash
-   seo-engine sitemap <URL> --limit 15 --json
+   seo-engine page <URL> --json
+   seo-engine deslop <URL> --json
    ```
-   * Pass the site root: sitemap indexes are followed and the sitemap is auto-discovered. Check index structure and total count, and verify the sample URLs (spread across child sitemaps) return 200 OK.
+   Check `page_score`, schema errors/deprecations, canonical alignment, image CLS risks, and `authenticity_score` / `slop_risk`.
 
-4. **Site-Wide Crawl** (cross-page checks the single-URL commands cannot see):
+3. **Escalate by Scope**:
+   - Need site-wide crawl, sitemap coverage, broken links, or multi-template sampling → hand off to **`seo-audit`**.
+   - Need exhaustive single-URL breakdown with GSC inspection and competitor diff → hand off to **`seo-page`**.
+   - Need live click/impression triage → hand off to **`seo-gsc-ops`**.
+
+4. **Deliverable**:
+   Present a concise Markdown scorecard (or Artifact for extensive reports) grouped into `> [!CRITICAL]`, `> [!WARNING]`, and `> [!TIP]` findings. For client-ready exports, run:
    ```bash
-   seo-engine crawl <URL> --max-pages 100 --json
+   seo-engine report <URL> --pdf --out seo-audit-report.pdf
    ```
-   * Reports broken internal links, links to redirects, duplicate titles/descriptions/content, canonical and hreflang conflicts, and sitemap/orphan gaps. Add `--fail-on critical` to gate CI.
-
----
-
-### Phase 2: On-Page Technical & Schema.org Audit
-Run the deep DOM and structured data analyzer:
-
-```bash
-seo-engine audit <URL> --json
-```
-
-For a full six-dimension deep audit (adds images, content/E-E-A-T, hreflang), use:
-
-```bash
-seo-engine page <URL> --keyword "<primary keyword>" --json
-```
-
-Evaluate:
-* **Title & Meta Description**: Length, uniqueness, keyword placement.
-* **Canonical Consistency**: Is canonical present and self-referencing, or pointing elsewhere?
-* **Heading Structure**: Exactly one `<h1>` matching primary query intent, logical `<h2>`/`<h3>` hierarchy.
-* **Image Optimization**: Alt coverage, dimensions/CLS, formats, lazy-loading (`images` section).
-* **Schema (JSON-LD)**: Verify required properties for detected types (`Organization`, `Product`, `RealEstateListing`, `LocalBusiness`, `Event`, `FAQPage`, `BreadcrumbList`).
-* **Content & E-E-A-T**: Word count, byline/date signals, answer blocks for AI citability (`content` section).
-
----
-
-### Phase 3: Semantic Intent & Generative Engine Optimization (GEO)
-Leverage Antigravity's native tools:
-
-1. **Page Readability & Content Signals**:
-   * Call `read_url_content` on `<URL>` to inspect markdown conversion.
-   * Verify **Answer-First Structure**: Does the page directly answer user search intent in the opening paragraphs?
-   * Check for `/llms.txt` or `/llms-full.txt` presence.
-
-2. **Live Competitor SERP Intelligence**:
-   * Use `search_web` to inspect the top 3 ranking competitors for the target primary keyword.
-   * Identify content coverage gaps (e.g. pricing tables, FAQ items, or specific regulatory details).
-
----
-
-### Phase 4: Synthesis & Deliverable
-
-Generate an interactive Markdown Artifact in this conversation's artifact directory featuring:
-1. **Executive Scorecard** (Technical, Schema, GEO, and Mobile scores out of 100).
-2. **Prioritized Action Items**: Categorized by severity:
-   * `> [!CRITICAL]` Immediate indexing or crawl blockers (e.g. `noindex`, 404 in sitemap).
-   * `> [!WARNING]` Performance, canonical, or schema deprecation issues.
-   * `> [!TIP]` Citability and E-E-A-T optimization opportunities.
-3. **Mermaid Site Hierarchy or Link Graph Diagram**:
-   ```mermaid
-   graph TD
-       Home["Homepage"] --> Hub1["Category Hub"]
-       Home --> Hub2["City Hub"]
-       Hub1 --> Item["Detail Page"]
-   ```
-4. **Standalone Client Deliverable (HTML or PDF)**:
-   * When an external client deliverable is requested, generate an executive HTML or PDF report directly using the engine:
-     ```bash
-     seo-engine report <URL> --pdf --out seo-audit-report.pdf
-     ```
-   * Or inspect the domain's own Common Crawl capture index (keyless) and first-party search analytics:
-     ```bash
-     seo-engine backlinks <domain> --limit 50 --json
-     seo-engine gsc query sc-domain:<domain> --dimensions query,page --limit 25
-     ```

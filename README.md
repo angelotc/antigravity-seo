@@ -7,27 +7,15 @@ An SEO and Generative Engine Optimization (GEO) suite for **Google Antigravity**
 
 ---
 
-## claude-seo + Claude Opus 5 vs. antigravity-seo + Gemini 3.8 Flash
+## Why Antigravity SEO
 
-| Dimension | claude-seo + Claude Opus 5 | antigravity-seo + Gemini 3.8 Flash | Advantage |
-|---|---|---|---|
-| **Input / Output Token Cost** | $5.00 / $25.00 per 1M | **$0.75 / $3.75 per 1M** | **6.7x cheaper** |
-| **Single Page Audit** (~50k in / 10k out) | ~$0.50 | **~$0.075** | **~85% savings** |
-| **Full Site Audit** (20 pages, ~400k in / 80k out) | **~$4.00 – $8.00+** | **~$0.60** | **~85% – 90% savings** |
-| **Multi-Agent Swarm Crawls** | Not supported (single model tier) | **~$0.12 – $0.20** (via `flash_lite`) | **~25x – 40x cheaper** |
-| **Live SERP & Crawl Data** | Optional paid SaaS MCPs (DataForSEO, Firecrawl, Ahrefs) | ✅ **Native `search_web` & Common Crawl** | **Zero paid subscriptions** |
-| **Engine Runtime** | Python venv, pip dependencies, Playwright | ✅ **Single Go binary (`seo-engine`)** | **No Python venv or browser daemon; small pure-Go dependency footprint** |
-| **Google Search Console** | External Node/Python scripts | ✅ **Native RSA JWT exchange** | **Built-in auth & queries** |
+- **Small pure-Go binary**: `seo-engine` ships as a single standalone executable (deps: `golang.org/x/net`, `golang.org/x/text`, `github.com/go-pdf/fpdf`) with zero Python venvs, pip dependencies, or headless browser daemons.
+- **Native grounding**: Live Google SERP intelligence and page content extraction use Antigravity's built-in `search_web` and `read_url_content` tools — no paid third-party MCP subscriptions required.
+- **Built-in GSC, A4 PDF, and i18n**: Native RSA/PKCS8 JWT authentication for Google Search Console, keyless Common Crawl CDX lookups, CJK-safe A4 PDF reports via `fpdf`, and script-aware international text auditing.
+- **Multi-tier subagent crawls**: Orchestrator skills fan out routine page checks to fast, low-cost `flash_lite` / `flash` subagents while reserving reasoning models for synthesis, E-E-A-T, and GEO evaluation.
+- **Canonical ecosystem rules**: Deprecated/supported schema types, AI crawler taxonomies, and Core Web Vitals thresholds are embedded in `seo-engine rules` and paired with dated, source-cited references.
 
-*Pricing based on September 2026 rates. Multi-agent crawls fan out to `flash_lite` subagents for penny-scale execution.*
-
-### Key Architectural Differences
-
-1. **Token Economics**: Claude Opus 5 thinking traces bill at $25/1M, making multi-page audits costly ($4–$8+). Gemini 3.8 Flash ($0.75 / $3.75) cuts costs by 85–90% (~$0.60), while `flash_lite` subagent swarms handle raw crawling for <$0.15.
-2. **Small Pure-Go Engine**: `seo-engine` is a standalone binary (deps: `golang.org/x/net`, `golang.org/x/text`, `github.com/go-pdf/fpdf`) that eliminates Python venvs, pip modules, and headless browser daemons.
-3. **Native Grounding**: Live Google SERP analysis and markdown extraction use Antigravity's built-in `search_web` and `read_url_content` without paid third-party MCPs.
-4. **Built-in GSC & Backlinks**: Direct RSA/PKCS8 JWT authentication for Google Search Console and keyless Common Crawl CDX index lookups.
-5. **Native A4 PDF Reports**: Built-in PDF report generation (`--pdf`) via `fpdf` with an embedded font covering Latin + Japanese — no external renderer (no WeasyPrint, no headless Chromium) needed.
+For a point-in-time token cost and model comparison snapshot, see [docs/BENCHMARKS.md](docs/BENCHMARKS.md). For release and build history, see [docs/CHANGELOG.md](docs/CHANGELOG.md).
 
 ---
 
@@ -35,8 +23,8 @@ An SEO and Generative Engine Optimization (GEO) suite for **Google Antigravity**
 
 ```mermaid
 flowchart LR
-    User([User]) --> Skills["21 Antigravity Skills\nAudit • Schema • Content • GEO • Backlinks"]
-    Skills --> Engine["Go Engine (seo-engine)\nFast audits, crawler, GSC, & PDF generation"]
+    User([User]) --> Skills["23 Antigravity Skills\nAudit • Schema • Content • Deslop • GEO • Backlinks"]
+    Skills --> Engine["Go Engine (seo-engine)\nFast audits, crawler, rules, GSC, & PDF generation"]
     Skills --> Native["Native Grounding\nsearch_web & read_url_content"]
     Engine --> Output["Deliverables\nCLI • JSON • Enterprise A4 PDF"]
 ```
@@ -91,11 +79,13 @@ seo-engine doctor
 | `schema <url>` | JSON-LD validation vs Google Rich Results (14+ types) |
 | `images <url>` | Alt coverage, dimensions, CLS, formats, lazy loading |
 | `content <url>` | Word count, headings, E-E-A-T signals, answer blocks |
+| `deslop <url>` | Content authenticity & AI-slop heuristic audit (clichés, burstiness, repetition, E-E-A-T evidence signals) |
 | `hreflang <url>` | BCP47 codes, x-default, self-reference, duplicates |
 | `llms <url>` | `/llms.txt` and `/llms-full.txt` AI discovery audit |
 | `crawl <url>` | Site-wide crawl audit: broken links, redirects, duplicate titles/content, canonicals, hreflang reciprocity, sitemap coverage and orphans (`--max-pages`, `--fail-on`) |
 | `sitemap <url>` | Sitemap validation: follows sitemap indexes, auto-discovers from a site root, samples URLs across child sitemaps (or `sitemap generate <url>`) |
 | `robots <url>` | Robots.txt directives and AI crawler access policies |
+| `rules` | Print the embedded canonical ecosystem rules catalog (deprecated/supported schema types, AI crawler taxonomy, CWV thresholds) |
 | `drift <url>` | Change monitoring: `baseline`, `compare`, `history` |
 | `backlinks <domain>` | Free Common Crawl capture index — the domain's own archived URLs, not inbound links |
 | `gsc query\|inspect` | Google Search Console Search Analytics and URL Inspection |
@@ -104,16 +94,18 @@ seo-engine doctor
 
 All commands support `--json`; with it, errors are also JSON on stdout (`{"error":{"command","message","hint"}}`). Core audit features are 100% keyless.
 
-**Exit codes** (for CI gating with `--fail-on critical|warning` on `headers`, `audit`, `page`, `report`, `schema`, `images`, `content`, `hreflang`, `crawl`, and `drift compare --fail-on change`): `0` success · `1` error · `2` invalid flag · `3` `--fail-on` threshold met.
+**Exit codes** (for CI gating with `--fail-on critical|warning` on `headers`, `audit`, `page`, `report`, `schema`, `images`, `content`, `deslop`, `hreflang`, `crawl`, and `drift compare --fail-on change`): `0` success · `1` error · `2` invalid flag · `3` `--fail-on` threshold met.
 
 ---
 
-## Skills (21)
+## Skills (23)
 
-- **Orchestration**: `seo`, `seo-audit`, `seo-page`
-- **Technical & Content**: `seo-technical`, `seo-content`, `seo-schema`, `seo-geo`, `seo-images`, `seo-hreflang`, `seo-drift`, `seo-backlinks`
-- **Search & Local**: `seo-local`, `seo-maps`, `seo-ecommerce`, `seo-cluster`, `seo-sxo`
-- **Strategy**: `seo-plan`, `seo-programmatic`, `seo-competitor-pages`, `seo-content-brief`, `seo-flow`
+- **Orchestration (3)**: `seo`, `seo-audit`, `seo-page`
+- **Technical, Content & Authenticity (10)**: `seo-technical`, `seo-content`, `seo-deslop`, `seo-schema`, `seo-geo`, `seo-images`, `seo-hreflang`, `seo-drift`, `seo-backlinks`, `seo-gsc-ops`
+- **Search & Local (4)**: `seo-local` *(includes Map Pack & GBP)*, `seo-ecommerce`, `seo-cluster`, `seo-sxo`
+- **Strategy & Maintenance (6)**: `seo-plan`, `seo-programmatic`, `seo-competitor-pages`, `seo-content-brief`, `seo-flow`, `seo-ecosystem-sync`
+
+Skills share a dated, source-cited ecosystem knowledge layer in `skills/seo/references/` (Google Search changelog, schema status, crawlers & bots, and QRG/spam policies) kept current via `seo-ecosystem-sync` and `seo-engine rules --json`.
 
 The plugin also includes a **PostToolUse schema hook** — see [Hooks](#hooks) below.
 
@@ -121,7 +113,7 @@ The plugin also includes a **PostToolUse schema hook** — see [Hooks](#hooks) b
 
 ## Hooks
 
-`hooks.json` registers a PostToolUse schema quality gate (`hooks/schema_linter.sh`) that validates JSON-LD on file writes: it **blocks** (exit 2) placeholder values and deprecated schema types, and **warns** on invalid JSON or a missing `@context`/`@type`. The hook's `matcher` fires on Antigravity's file-write tools (`write_to_file`, `replace_file_content`, `multi_replace_file_content`). It never blocks an edit because of an engine problem — a missing, wrong-arch, or crashing `seo-engine` binary always falls through to `{}` / exit 0.
+`hooks.json` registers a PostToolUse schema quality gate (`hooks/schema_linter.sh`) that validates JSON-LD on file writes: it **blocks** (exit 2) placeholder values and deprecated schema types, and **warns** on invalid JSON or a missing `@context`/`@type`. The hook's `matcher` fires on both Antigravity IDE (`write_to_file`, `replace_file_content`, `multi_replace_file_content`) and Antigravity CLI (`write_file`, `edit_file`) write tools. It never blocks an edit because of an engine problem — a missing, wrong-arch, or crashing `seo-engine` binary always falls through to `{}` / exit 0.
 
 **Windows**: `hooks.json` has no field for an OS-specific command, so it always shells out to the bash script above. A `hooks/schema_linter.ps1` counterpart ships with the same contract but is **not wired in automatically** — if your shell can't run Bash (no WSL/Git Bash on `PATH`), edit `hooks.json` and repoint `command` at it:
 
@@ -153,9 +145,9 @@ This plugin targets **Google Antigravity** only. Skills drive the engine through
 | Upstream Capability | Antigravity SEO Implementation |
 |---|---|
 | Runtime & Doctor | ✅ Pure Go runtime; zero Python venv |
-| Audits (Technical, Schema, Content, Images, Hreflang) | ✅ Fast engine commands + 21 specialized skills |
+| Audits (Technical, Schema, Content, Deslop, Images, Hreflang) | ✅ Fast engine commands + 23 specialized skills |
 | Sitemap Generator | ✅ Built-in crawler: `sitemap generate` |
-| Schema Quality Gate | ✅ PostToolUse hook on Antigravity's write tools (bash); PowerShell script ships but needs manual wiring on Windows |
+| Schema Quality Gate | ✅ PostToolUse hook on Antigravity's IDE & CLI write tools (bash); PowerShell script ships but needs manual wiring on Windows |
 | Drift Tracking | ✅ Dependency-free JSON snapshot store (no SQLite) |
 | Search Console (GSC) | ✅ Native RSA JWT service account exchange |
 | Backlink Analysis | ✅ Free Common Crawl CDX index query |

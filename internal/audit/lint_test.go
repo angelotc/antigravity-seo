@@ -22,11 +22,24 @@ func TestLintBlocksPlaceholderValues(t *testing.T) {
 }
 
 func TestLintBlocksDeprecatedTypes(t *testing.T) {
-	for _, typ := range []string{"HowTo", "SpecialAnnouncement", "ClaimReview", "VehicleListing", "EstimatedSalary", "LearningVideo", "CourseInfo"} {
+	for _, typ := range []string{
+		"HowTo", "SpecialAnnouncement", "ClaimReview", "VehicleListing",
+		"EstimatedSalary", "LearningVideo", "CourseInfo", "BookActions",
+		"PracticeProblem", "Quiz",
+	} {
 		html := `<script type="application/ld+json">{"@context":"https://schema.org","@type":"` + typ + `","name":"x"}</script>`
 		report := LintSchemaSource("t.html", []byte(html))
 		if !report.Blocked {
 			t.Errorf("deprecated type %s should block; findings: %+v", typ, report.Findings)
+		}
+	}
+
+	// Retired-rich-result types must not block in the linter
+	for _, typ := range []string{"FAQPage", "Course"} {
+		html := `<script type="application/ld+json">{"@context":"https://schema.org","@type":"` + typ + `","name":"x"}</script>`
+		report := LintSchemaSource("t.html", []byte(html))
+		if report.Blocked {
+			t.Errorf("retired rich-result type %s should NOT block in linter; findings: %+v", typ, report.Findings)
 		}
 	}
 }

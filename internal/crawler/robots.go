@@ -6,11 +6,15 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+
+	"antigravity-seo/internal/rules"
 )
 
 // AICrawlerStatus describes access policy for a specific AI bot
 type AICrawlerStatus struct {
 	UserAgent       string   `json:"user_agent"`
+	Vendor          string   `json:"vendor,omitempty"`
+	Category        string   `json:"category,omitempty"`
 	Purpose         string   `json:"purpose"`
 	Status          string   `json:"status"` // Allowed, Disallowed, Partial Restrictions
 	EffectiveGroup  string   `json:"effective_group,omitempty"`
@@ -30,20 +34,8 @@ type RobotsReport struct {
 	RawRulesCount  int               `json:"raw_rules_count"`
 }
 
-var knownAICrawlers = []struct {
-	UA      string
-	Purpose string
-}{
-	{"Googlebot", "Google Search Engine Indexing"},
-	{"Google-Extended", "Google Gemini & Vertex AI training (Does not affect search)"},
-	{"OAI-SearchBot", "ChatGPT Search (OpenAI live search index)"},
-	{"GPTBot", "OpenAI Model Training"},
-	{"ClaudeBot", "Anthropic Model Training & Search"},
-	{"PerplexityBot", "Perplexity AI Answer Search Engine"},
-	{"CCBot", "Common Crawl Dataset"},
-	{"Bytespider", "ByteDance AI / Search"},
-	{"Applebot-Extended", "Apple Intelligence Training"},
-}
+// knownAICrawlers is loaded from the canonical embedded rules catalog.
+var knownAICrawlers = rules.Crawlers()
 
 // accessRule is a single Allow/Disallow directive with its raw pattern
 type accessRule struct {
@@ -281,17 +273,19 @@ func (c *SafeClient) InspectRobots(ctx context.Context, robotsURL string) (*Robo
 	report.HasGlobalBlock = parsed.globalBlock
 
 	for _, bot := range knownAICrawlers {
-		group := parsed.groupForAgent(bot.UA)
+		group := parsed.groupForAgent(bot.UserAgent)
 		status := AICrawlerStatus{
-			UserAgent: bot.UA,
+			UserAgent: bot.UserAgent,
+			Vendor:    bot.Vendor,
+			Category:  bot.Category,
 			Purpose:   bot.Purpose,
 			Status:    "Allowed",
 		}
 
 		if group != nil {
 			// Effective group label: named group or wildcard fallback
-			if containsString(group.agents, strings.ToLower(bot.UA)) {
-				status.EffectiveGroup = bot.UA
+			if containsString(group.agents, strings.ToLower(bot.UserAgent)) {
+				status.EffectiveGroup = bot.UserAgent
 			} else if containsString(group.agents, "*") {
 				status.EffectiveGroup = "*"
 			} else {
@@ -318,7 +312,7 @@ func (c *SafeClient) InspectRobots(ctx context.Context, robotsURL string) (*Robo
 
 			// An Allow rule covering "/" can neutralize a blanket Disallow
 			if fullyBlocked {
-				if allowed, _ := parsed.allowsPath(bot.UA, "/"); !allowed {
+				if allowed, _ := parsed.allowsPath(bot.UserAgent, "/"); !allowed {
 					status.Status = "Disallowed"
 				} else {
 					fullyBlocked = false

@@ -1,0 +1,254 @@
+{
+  "last_verified": "2026-12-01",
+  "schema": {
+    "deprecated_types": [
+      {
+        "type": "HowTo",
+        "effective_date": "2023-09",
+        "block_in_linter": true,
+        "note": "Google removed HowTo rich results on mobile and desktop in September 2023"
+      },
+      {
+        "type": "SpecialAnnouncement",
+        "effective_date": "2025-09",
+        "block_in_linter": true,
+        "note": "Google deprecated SpecialAnnouncement structured data in September 2025"
+      },
+      {
+        "type": "ClaimReview",
+        "effective_date": "2025-11",
+        "block_in_linter": true,
+        "note": "Google phased out ClaimReview rich results in November 2025"
+      },
+      {
+        "type": "VehicleListing",
+        "effective_date": "2025-09",
+        "block_in_linter": true,
+        "note": "Google deprecated VehicleListing structured data in September 2025"
+      },
+      {
+        "type": "EstimatedSalary",
+        "effective_date": "2025-09",
+        "block_in_linter": true,
+        "note": "Google deprecated EstimatedSalary structured data in September 2025"
+      },
+      {
+        "type": "LearningVideo",
+        "effective_date": "2025-09",
+        "block_in_linter": true,
+        "note": "Google deprecated LearningVideo structured data in September 2025"
+      },
+      {
+        "type": "CourseInfo",
+        "effective_date": "2025-09",
+        "block_in_linter": true,
+        "note": "Google deprecated CourseInfo structured data in September 2025"
+      },
+      {
+        "type": "BookActions",
+        "effective_date": "2025-11",
+        "block_in_linter": true,
+        "note": "Google deprecated BookActions structured data in November 2025"
+      },
+      {
+        "type": "PracticeProblem",
+        "effective_date": "2026-01-06",
+        "block_in_linter": true,
+        "note": "Google deprecated PracticeProblem structured data on January 6, 2026"
+      },
+      {
+        "type": "Quiz",
+        "effective_date": "2026-01-06",
+        "block_in_linter": true,
+        "note": "Google deprecated Quiz structured data on January 6, 2026"
+      },
+      {
+        "type": "FAQPage",
+        "effective_date": "2026-05-07",
+        "block_in_linter": false,
+        "note": "Google retired FAQ rich results for all sites on May 7, 2026; causes no ranking penalty and may remain for semantic/AI Q&A structure"
+      },
+      {
+        "type": "Course",
+        "effective_date": "2025-09",
+        "block_in_linter": false,
+        "note": "Google phased out Course Info rich results in September 2025; no ranking penalty"
+      }
+    ],
+    "supported_types": [
+      {
+        "type": "Article",
+        "required_fields": ["headline", "datePublished", "author", "image"]
+      },
+      {
+        "type": "NewsArticle",
+        "required_fields": ["headline", "datePublished", "author", "image"]
+      },
+      {
+        "type": "BlogPosting",
+        "required_fields": ["headline", "datePublished", "author", "image"]
+      },
+      {
+        "type": "Product",
+        "required_fields": ["name", "image", "offers"]
+      },
+      {
+        "type": "BreadcrumbList",
+        "required_fields": ["itemListElement"]
+      },
+      {
+        "type": "FAQPage",
+        "required_fields": ["mainEntity"]
+      },
+      {
+        "type": "Organization",
+        "required_fields": ["name", "url"]
+      },
+      {
+        "type": "LocalBusiness",
+        "required_fields": ["name", "address", "telephone"]
+      },
+      {
+        "type": "Event",
+        "required_fields": ["name", "startDate", "location"]
+      },
+      {
+        "type": "VideoObject",
+        "required_fields": ["name", "thumbnailUrl", "uploadDate"]
+      },
+      {
+        "type": "Recipe",
+        "required_fields": ["name", "image", "recipeIngredient"]
+      },
+      {
+        "type": "JobPosting",
+        "required_fields": ["title", "datePosted", "hiringOrganization", "jobLocation"]
+      },
+      {
+        "type": "Course",
+        "required_fields": ["name", "provider"]
+      },
+      {
+        "type": "Person",
+        "required_fields": ["name"]
+      },
+      {
+        "type": "WebSite",
+        "required_fields": ["name", "url"]
+      },
+      {
+        "type": "RealEstateListing",
+        "required_fields": ["name", "url", "datePosted"]
+      }
+    ]
+  },
+  "crawlers": [
+    {
+      "user_agent": "Googlebot",
+      "vendor": "Google",
+      "category": "search",
+      "purpose": "Google Search, AI Overviews, and AI Mode indexing"
+    },
+    {
+      "user_agent": "Google-Extended",
+      "vendor": "Google",
+      "category": "ai_training",
+      "purpose": "Google Gemini & Vertex AI model training control (does not affect Search or AI Overviews)"
+    },
+    {
+      "user_agent": "Google-CloudVertexBot",
+      "vendor": "Google",
+      "category": "ai_user_fetcher",
+      "purpose": "Site-owner requested crawls for custom Vertex AI Agents (no Search impact)"
+    },
+    {
+      "user_agent": "OAI-SearchBot",
+      "vendor": "OpenAI",
+      "category": "ai_search",
+      "purpose": "ChatGPT Search live indexing & citations"
+    },
+    {
+      "user_agent": "GPTBot",
+      "vendor": "OpenAI",
+      "category": "ai_training",
+      "purpose": "OpenAI foundation model training"
+    },
+    {
+      "user_agent": "ChatGPT-User",
+      "vendor": "OpenAI",
+      "category": "ai_user_fetcher",
+      "purpose": "On-demand fetch triggered by a ChatGPT user"
+    },
+    {
+      "user_agent": "Claude-SearchBot",
+      "vendor": "Anthropic",
+      "category": "ai_search",
+      "purpose": "Claude web search indexing & citations"
+    },
+    {
+      "user_agent": "ClaudeBot",
+      "vendor": "Anthropic",
+      "category": "ai_training",
+      "purpose": "Anthropic model training"
+    },
+    {
+      "user_agent": "Claude-User",
+      "vendor": "Anthropic",
+      "category": "ai_user_fetcher",
+      "purpose": "On-demand fetch triggered by a Claude user"
+    },
+    {
+      "user_agent": "PerplexityBot",
+      "vendor": "Perplexity",
+      "category": "ai_search",
+      "purpose": "Perplexity AI search grounding & citations"
+    },
+    {
+      "user_agent": "Perplexity-User",
+      "vendor": "Perplexity",
+      "category": "ai_user_fetcher",
+      "purpose": "On-demand fetch triggered by a Perplexity user"
+    },
+    {
+      "user_agent": "Applebot-Extended",
+      "vendor": "Apple",
+      "category": "ai_training",
+      "purpose": "Apple Intelligence training control (does not affect Applebot Search)"
+    },
+    {
+      "user_agent": "CCBot",
+      "vendor": "Common Crawl",
+      "category": "crawler",
+      "purpose": "Common Crawl open web archive"
+    },
+    {
+      "user_agent": "Bytespider",
+      "vendor": "ByteDance",
+      "category": "ai_training",
+      "purpose": "ByteDance AI & search data collection"
+    }
+  ],
+  "cwv": {
+    "lcp": {
+      "metric": "LCP",
+      "unit": "ms",
+      "good_max": 2500,
+      "needs_improvement_max": 4000
+    },
+    "inp": {
+      "metric": "INP",
+      "unit": "ms",
+      "good_max": 200,
+      "needs_improvement_max": 500
+    },
+    "cls": {
+      "metric": "CLS",
+      "unit": "score",
+      "good_max": 0.1,
+      "needs_improvement_max": 0.25
+    },
+    "deprecated_metrics": [
+      "FID (removed September 2024)"
+    ]
+  }
+}

@@ -38,10 +38,12 @@ The agent will awaken each night, run the drift compare and report only if regre
 
 ---
 
-## 3. Cross-Session Baseline Tracking with Memex
+## 3. Cross-Session Baseline Tracking (Optional: Memex)
 
-For cross-conversation audit history beyond page snapshots, check prior audit sessions using Memex:
+For cross-conversation audit history beyond page snapshots, if the optional `memex` CLI is installed (`command -v memex`), search prior audit sessions:
 
 ```bash
 memex search "<domain> SEO audit" --limit 3 --unique-session
 ```
+
+If `memex` is not installed, skip this step and rely on `seo-engine drift history <url> --json` as the canonical baseline record.

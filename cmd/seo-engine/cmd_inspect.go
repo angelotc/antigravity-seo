@@ -499,7 +499,11 @@ func runRobotsCmd(args []string) {
 		if bot.EffectiveGroup != "" && bot.EffectiveGroup != bot.UserAgent {
 			group = fmt.Sprintf(" [via %s]", bot.EffectiveGroup)
 		}
-		fmt.Printf("  %-18s: %-22s (%s)%s%s\n", bot.UserAgent, bot.Status, bot.Purpose, delay, group)
+		cat := ""
+		if bot.Category != "" {
+			cat = fmt.Sprintf(" [%s]", bot.Category)
+		}
+		fmt.Printf("  %-22s: %-20s%s (%s)%s%s\n", bot.UserAgent, bot.Status, cat, bot.Purpose, delay, group)
 		if len(bot.DisallowedPaths) > 0 && bot.Status != "Disallowed" {
 			fmt.Printf("      disallow patterns: %s\n", strings.Join(bot.DisallowedPaths, ", "))
 		}

@@ -7,21 +7,12 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+
+	"antigravity-seo/internal/rules"
 )
 
 // MaxLintFileBytes caps files the linter will read (10MB, matching upstream gate)
 const MaxLintFileBytes = 10 * 1024 * 1024
-
-// deprecatedSchemaTypes no longer earn Google rich results and should not be emitted
-var deprecatedSchemaTypes = map[string]bool{
-	"HowTo":               true,
-	"SpecialAnnouncement": true,
-	"ClaimReview":         true,
-	"VehicleListing":      true,
-	"EstimatedSalary":     true,
-	"LearningVideo":       true,
-	"CourseInfo":          true,
-}
 
 var placeholderPatterns = []*regexp.Regexp{
 	regexp.MustCompile(`(?i)\[business name\]`),
@@ -145,7 +136,7 @@ func lintSchemaObject(obj map[string]interface{}, blockNum int, report *LintRepo
 		})
 	} else {
 		for _, t := range coerceStringSlice(typeVal) {
-			if deprecatedSchemaTypes[t] {
+			if rules.IsBlockedDeprecatedSchema(t) {
 				report.Findings = append(report.Findings, LintFinding{
 					Severity: "block", Block: blockNum,
 					Message: fmt.Sprintf("deprecated schema type '%s' no longer earns Google rich results", t),

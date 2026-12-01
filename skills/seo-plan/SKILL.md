@@ -16,7 +16,7 @@ Pick the template matching the business, then tailor with live data (`search_web
 
 ## Local
 1. One city×service page per profitable combo (mind the 30/50 doorway gates in `seo-programmatic`)
-2. GBP as the primary ranking surface (`seo-maps`)
+2. GBP & Map Pack as the primary ranking surface (`seo-local`)
 3. Reviews + NAP consistency (`seo-local`)
 4. Local proof content: projects, cases, landmarks
 

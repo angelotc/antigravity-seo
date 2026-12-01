@@ -34,6 +34,7 @@ AUDIT COMMANDS:
   schema      Extract and validate JSON-LD structured data against Google Rich Results
   images      Image optimization audit (alt coverage, dimensions/CLS, formats, lazy-load)
   content     Content quality & E-E-A-T audit (word count, headings, byline, answer blocks)
+  deslop      Authenticity & AI-slop audit (clichés, burstiness, repetition, empirical evidence)
   hreflang    International hreflang annotation audit (BCP47, x-default, self-reference)
   llms        Audit /llms.txt and /llms-full.txt availability for AI discovery
 
@@ -51,6 +52,7 @@ INTEGRATION COMMANDS (optional API keys / credentials):
   indexnow    Submit URLs to IndexNow (Bing/Yandex/Seznam/Naver). Needs INDEXNOW_KEY
 
 OPS COMMANDS:
+  rules       Inspect the embedded ecosystem rules catalog (schema, crawlers, CWV thresholds)
   setup       Create the data dir and runtime-state manifest
   doctor      Readiness check (runtime state, drift store, integrations, network)
   lint-schema-file  JSON-LD quality gate for a file (used by the PostToolUse hook)
@@ -58,6 +60,7 @@ OPS COMMANDS:
 
 OPTIONS:
   --json      Output results in machine-readable JSON format (default: human-readable)
+  --section   (rules) Catalog section: all, schema, crawlers, or cwv (default: all)
   --pdf       (report) Render a native A4 PDF directly (pure Go, embedded font
               covering Latin + Japanese; no WeasyPrint/Chromium dependency)
   --out       (report, sitemap) Output file path
@@ -73,7 +76,7 @@ OPTIONS:
   --timeout   Request timeout in seconds (default: 15)
   --offline   (doctor) skip the network reachability probe
   --fail-on critical|warning
-              (headers, audit, page, report, schema, images, content, hreflang, crawl)
+              (headers, audit, page, report, schema, images, content, deslop, hreflang, crawl)
               Exit 3 after normal output if any finding is at or above the level.
               For drift compare use --fail-on change.
 
@@ -130,6 +133,9 @@ func main() {
 	case "content":
 		runContentCmd(os.Args[2:])
 
+	case "deslop":
+		runDeslopCmd(os.Args[2:])
+
 	case "hreflang":
 		runHreflangCmd(os.Args[2:])
 
@@ -162,6 +168,9 @@ func main() {
 
 	case "indexnow":
 		runIndexNowCmd(os.Args[2:])
+
+	case "rules":
+		runRulesCmd(os.Args[2:])
 
 	case "setup":
 		runSetupCmd(os.Args[2:])

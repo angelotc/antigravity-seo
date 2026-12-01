@@ -7,6 +7,8 @@ import (
 	"strings"
 
 	"golang.org/x/net/html"
+
+	"antigravity-seo/internal/rules"
 )
 
 // SchemaBlock represents a single JSON-LD block extracted from a page
@@ -171,15 +173,16 @@ func extractTypesAndValidate(item map[string]interface{}, block *SchemaBlock, re
 			report.TypesFound = append(report.TypesFound, t)
 		}
 
-		// Deprecated types no longer earn Google rich results
-		if deprecatedSchemaTypes[t] {
-			block.Warnings = append(block.Warnings, fmt.Sprintf(
-				"'%s' is deprecated: Google no longer renders rich results for this type", t))
-			report.Score -= 5
-		}
-		if t == "FAQPage" {
-			block.Warnings = append(block.Warnings,
-				"FAQPage rich results are limited to authoritative government/health sites in most regions")
+		// Deprecated or retired rich-result types from the canonical rules catalog
+		if dep, ok := rules.LookupDeprecatedSchema(t); ok {
+			if dep.BlockInLinter {
+				block.Warnings = append(block.Warnings, fmt.Sprintf(
+					"'%s' is deprecated (%s): %s", t, dep.EffectiveDate, dep.Note))
+				report.Score -= 5
+			} else {
+				block.Warnings = append(block.Warnings, fmt.Sprintf(
+					"'%s' rich results retired (%s): %s", t, dep.EffectiveDate, dep.Note))
+			}
 		}
 
 		// Validate specific Google Rich Result types
@@ -199,70 +202,15 @@ func extractTypesAndValidate(item map[string]interface{}, block *SchemaBlock, re
 }
 
 func validateRichResultType(schemaType string, data map[string]interface{}, block *SchemaBlock, report *SchemaAuditReport) {
-	switch schemaType {
-	case "Article", "NewsArticle", "BlogPosting":
-		checkRequiredField(data, "headline", schemaType, block, report)
-		checkRequiredField(data, "datePublished", schemaType, block, report)
-		checkRequiredField(data, "author", schemaType, block, report)
-		checkRequiredField(data, "image", schemaType, block, report)
-
-	case "Product":
-		checkRequiredField(data, "name", schemaType, block, report)
-		checkRequiredField(data, "image", schemaType, block, report)
-		checkRequiredField(data, "offers", schemaType, block, report)
+	fields, ok := rules.SupportedSchemaFields(schemaType)
+	if !ok {
+		return
+	}
+	for _, field := range fields {
+		checkRequiredField(data, field, schemaType, block, report)
+	}
+	if schemaType == "Product" {
 		checkOfferFields(data, block, report)
-
-	case "BreadcrumbList":
-		checkRequiredField(data, "itemListElement", schemaType, block, report)
-
-	case "FAQPage":
-		checkRequiredField(data, "mainEntity", schemaType, block, report)
-
-	case "Organization":
-		checkRequiredField(data, "name", schemaType, block, report)
-		checkRequiredField(data, "url", schemaType, block, report)
-
-	case "LocalBusiness":
-		checkRequiredField(data, "name", schemaType, block, report)
-		checkRequiredField(data, "address", schemaType, block, report)
-		checkRequiredField(data, "telephone", schemaType, block, report)
-
-	case "Event":
-		checkRequiredField(data, "name", schemaType, block, report)
-		checkRequiredField(data, "startDate", schemaType, block, report)
-		checkRequiredField(data, "location", schemaType, block, report)
-
-	case "VideoObject":
-		checkRequiredField(data, "name", schemaType, block, report)
-		checkRequiredField(data, "thumbnailUrl", schemaType, block, report)
-		checkRequiredField(data, "uploadDate", schemaType, block, report)
-
-	case "Recipe":
-		checkRequiredField(data, "name", schemaType, block, report)
-		checkRequiredField(data, "image", schemaType, block, report)
-		checkRequiredField(data, "recipeIngredient", schemaType, block, report)
-
-	case "JobPosting":
-		checkRequiredField(data, "title", schemaType, block, report)
-		checkRequiredField(data, "datePosted", schemaType, block, report)
-		checkRequiredField(data, "hiringOrganization", schemaType, block, report)
-		checkRequiredField(data, "jobLocation", schemaType, block, report)
-
-	case "Course":
-		checkRequiredField(data, "name", schemaType, block, report)
-		checkRequiredField(data, "provider", schemaType, block, report)
-
-	case "Person":
-		checkRequiredField(data, "name", schemaType, block, report)
-
-	case "WebSite":
-		checkRequiredField(data, "name", schemaType, block, report)
-		checkRequiredField(data, "url", schemaType, block, report)
-
-	case "RealEstateListing":
-		checkRequiredField(data, "name", schemaType, block, report)
-		checkRequiredField(data, "url", schemaType, block, report)
-		checkRequiredField(data, "datePosted", schemaType, block, report)
 	}
 }
 

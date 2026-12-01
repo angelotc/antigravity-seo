@@ -39,20 +39,55 @@ func TestSchemaExpandedTypes(t *testing.T) {
 }
 
 func TestSchemaDeprecatedTypeWarning(t *testing.T) {
+	for _, typ := range []string{"HowTo", "BookActions", "PracticeProblem", "Quiz"} {
+		html := []byte(`<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"` + typ + `","name":"Test"}
+</script>`)
+		report := InspectSchema("https://example.com", html)
+		found := false
+		for _, b := range report.Blocks {
+			for _, w := range b.Warnings {
+				if strings.Contains(w, "deprecated") {
+					found = true
+				}
+			}
+		}
+		if !found {
+			t.Errorf("%s should produce a deprecation warning", typ)
+		}
+		if report.Score != 95 {
+			t.Errorf("%s should deduct 5 points, got score %d", typ, report.Score)
+		}
+	}
+}
+
+func TestSchemaRetiredRichResultWarningWithoutPenalty(t *testing.T) {
 	html := []byte(`<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"HowTo","name":"Fix a faucet","step":[]}
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Q","acceptedAnswer":{"@type":"Answer","text":"A"}}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Course","name":"Go 101","provider":{"@type":"Organization","name":"Acme"}}
 </script>`)
 	report := InspectSchema("https://example.com", html)
-	found := false
+	if report.Score != 100 {
+		t.Errorf("retired rich-result types with complete fields should not deduct score, got %d", report.Score)
+	}
+	var sawFAQ, sawCourse bool
 	for _, b := range report.Blocks {
 		for _, w := range b.Warnings {
-			if strings.Contains(w, "deprecated") {
-				found = true
+			if strings.Contains(w, "May 7, 2026") {
+				sawFAQ = true
+			}
+			if strings.Contains(w, "Course Info") {
+				sawCourse = true
 			}
 		}
 	}
-	if !found {
-		t.Error("HowTo should produce a deprecation warning")
+	if !sawFAQ {
+		t.Errorf("expected updated FAQPage retirement warning from catalog, got blocks: %+v", report.Blocks)
+	}
+	if !sawCourse {
+		t.Errorf("expected Course retirement warning from catalog, got blocks: %+v", report.Blocks)
 	}
 }
 
